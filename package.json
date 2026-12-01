@@ -1,0 +1,39 @@
+{
+  "name": "fusion-ai",
+  "version": "1.0.0",
+  "description": "Un solo chat para ChatGPT, Claude y modelos gratuitos: compara o fusiona sus respuestas. Sin dependencias, ligero, para PC y Android (Termux).",
+  "main": "src/server.js",
+  "bin": {
+    "fusion-ai": "bin/fusion-ai.js"
+  },
+  "scripts": {
+    "start": "node bin/fusion-ai.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "chatgpt",
+    "claude",
+    "llm",
+    "ollama",
+    "termux",
+    "android",
+    "pwa",
+    "ai-aggregator"
+  ],
+  "author": "Fusion AI contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/32sosayon/fusion-ai.git"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ]
+}
