@@ -18,6 +18,24 @@ modelos a la vez para **compararlos**, o deja que uno de ellos **fusione** sus r
 
 Puedes marcar hasta **5 modelos** a la vez. Si uno falla, los demás siguen funcionando.
 
+## Descargas listas (sin instalar Node)
+
+En la página **Releases** de GitHub:
+
+- `fusion-ai-windows.exe`: para Windows. Doble clic y abre <http://127.0.0.1:8787>.
+- `FusionAI-android.apk`: para Android 7 o superior. Instálalo (activa "instalar apps desconocidas").
+
+En el APK, los modelos locales funcionan contra un Ollama que corra en el propio teléfono (Termux) o en tu PC. En Termux:
+
+```bash
+pkg update -y && pkg install -y ollama
+OLLAMA_ORIGINS="*" ollama serve &
+```
+
+Y en la app, **Ajustes → URL de Ollama**: `http://127.0.0.1:11434/v1` (en el teléfono) o `http://IP-DEL-PC:11434/v1` (Ollama en tu PC, con `OLLAMA_HOST=0.0.0.0`).
+
+Limitaciones del APK: no incluye Ollama ni Node dentro; los proveedores se llaman directo desde la app y OpenAI puede bloquear la petición por CORS en el navegador embebido.
+
 ## Modelos abiertos locales (sin pagar, sin clave)
 
 Pulsa **Modelos locales** en la barra superior. Desde ahí:
