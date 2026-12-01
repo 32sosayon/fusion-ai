@@ -15,6 +15,7 @@
     <h1>Fusion AI</h1>
     <label><input type="radio" name="mode" value="compare" checked> Comparar</label>
     <label><input type="radio" name="mode" value="fuse"> Fusionar</label>
+    <button id="btn-local" type="button" class="ghost">Modelos locales</button>
     <button id="btn-settings" type="button" class="ghost">Ajustes</button>
   </header>
 
@@ -54,6 +55,26 @@
       <div class="field"><input id="login-token" type="password" autocomplete="off" required></div>
       <div class="actions"><button type="submit">Entrar</button></div>
     </form>
+  </dialog>
+
+  <dialog id="local-models">
+    <div class="local-box">
+      <h2>Modelos abiertos locales (Ollama)</h2>
+      <div id="ollama-status" class="status-bar"></div>
+      <div class="pack-row">
+        <button id="btn-pack-std" type="button">Descargar 3 recomendados (PC)</button>
+        <button id="btn-pack-light" type="button" class="ghost">Descargar 3 ligeros (Android)</button>
+      </div>
+      <form id="custom-pull-form" class="custom-pull">
+        <input id="custom-pull-name" type="text" placeholder="Otro modelo (ej: mistral:7b)" maxlength="200">
+        <button type="submit" class="ghost">Descargar</button>
+      </form>
+      <div id="catalog-list" class="catalog-list"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="btn-refresh-local">Actualizar</button>
+        <button type="button" id="btn-close-local">Cerrar</button>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>

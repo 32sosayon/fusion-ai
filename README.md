@@ -18,6 +18,17 @@ modelos a la vez para **compararlos**, o deja que uno de ellos **fusione** sus r
 
 Puedes marcar hasta **5 modelos** a la vez. Si uno falla, los demás siguen funcionando.
 
+## Modelos abiertos locales (sin pagar, sin clave)
+
+Pulsa **Modelos locales** en la barra superior. Desde ahí:
+
+- Ves si **Ollama** está instalado y activo (en Windows lo puede instalar con `winget`).
+- Descargas con un clic **3 modelos recomendados para PC** o **3 ligeros para Android**.
+- Descargas cualquier otro modelo de Ollama escribiendo su nombre (ej. `mistral:7b`).
+- Ves el progreso y puedes borrar modelos para liberar espacio.
+
+Catálogo inicial: Qwen 2.5 (1.5B/3B/0.5B), Llama 3.2 (1B/3B), DeepSeek R1 (1.5B), Gemma 2 (2B), Qwen 2.5 Coder (3B), Phi-3 Mini.
+
 ## Instalación en PC (Windows, macOS, Linux)
 
 1. Instala [Node.js LTS](https://nodejs.org) (versión 18 o superior).

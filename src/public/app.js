@@ -367,6 +367,154 @@ $('#login-form').addEventListener('submit', (event) => {
   init();
 });
 
+let localTimer = null;
+
+function fmtGB(bytes) {
+  return bytes ? `${(bytes / 1e9).toFixed(1)} GB` : '';
+}
+
+async function renderLocal() {
+  const [runtime, models] = await Promise.all([api('/api/runtime'), api('/api/models')]);
+  const status = $('#ollama-status');
+  if (!runtime.ollama.running) {
+    const hint = runtime.ollamaInstalled ? 'Ollama está instalado pero no responde.' : 'Ollama no está instalado.';
+    status.replaceChildren(
+      el('span', { text: `${hint} ` }),
+      el('button', {
+        type: 'button',
+        class: 'ghost',
+        text: runtime.ollamaInstalled ? 'Iniciar Ollama' : 'Instalar Ollama',
+        on: {
+          click: async () => {
+            try {
+              const r = await api('/api/runtime/setup', { method: 'POST', body: {} });
+              toast(r.message);
+              setTimeout(() => renderLocal().catch(() => {}), 4000);
+            } catch (err) {
+              toast(err.message);
+            }
+          },
+        },
+      }),
+    );
+  } else {
+    status.textContent = `Ollama activo · ${runtime.ollama.models.length} modelo(s) instalados · ${runtime.platform.isAndroid ? 'Android' : runtime.platform.os}`;
+  }
+
+  const installed = new Set(runtime.ollama.models.map((m) => m.name));
+  const jobs = new Map(models.jobs.map((j) => [j.name, j]));
+  const list = $('#catalog-list');
+  list.replaceChildren();
+  for (const m of models.catalog) {
+    const job = jobs.get(m.id);
+    const isInstalled = installed.has(m.id) || installed.has(`${m.id}:latest`);
+    const busy = job && (job.status === 'queued' || job.status === 'downloading');
+    const action = isInstalled
+      ? el('button', {
+          type: 'button',
+          class: 'ghost',
+          text: 'Borrar',
+          on: {
+            click: async () => {
+              if (!confirm(`¿Borrar ${m.id} del equipo?`)) return;
+              try {
+                await api('/api/models', { method: 'DELETE', body: { name: m.id } });
+                renderLocal().catch(() => {});
+              } catch (err) {
+                toast(err.message);
+              }
+            },
+          },
+        })
+      : el('button', {
+          type: 'button',
+          disabled: Boolean(busy) || !runtime.ollama.running,
+          text: busy ? 'Descargando…' : 'Descargar',
+          on: {
+            click: async () => {
+              try {
+                await api('/api/models/pull', { body: { model: m.id } });
+                startPolling();
+              } catch (err) {
+                toast(err.message);
+              }
+            },
+          },
+        });
+    const progress = job && job.status !== 'done' && job.status !== 'queued'
+      ? el('div', { class: 'progress' }, [el('span', { style: `width:${job.percent || 0}%` })])
+      : null;
+    const detail = job && job.status === 'error' ? el('small', { class: 'error', text: job.error }) : null;
+    list.append(
+      el('div', { class: 'catalog-row' }, [
+        el('div', { class: 'info' }, [
+          el('strong', { text: m.name }),
+          el('small', { text: `${m.id} · ~${m.sizeGB} GB · ${m.ramGB} GB RAM · ${m.description}` }),
+          ...(progress ? [progress] : []),
+          ...(detail ? [detail] : []),
+        ]),
+        isInstalled ? el('span', { class: 'badge ok', text: 'instalado' }) : el('span', { class: 'badge', text: job?.status === 'queued' ? 'en cola' : '' }),
+        action,
+      ]),
+    );
+  }
+  stopPollingIfIdle(models.jobs);
+}
+
+async function pullPack(pack) {
+  try {
+    await api('/api/models/pull', { body: { pack } });
+    toast('Descarga en cola. Puedes cerrar esta ventana; se sigue en segundo plano.');
+    startPolling();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function startPolling() {
+  if (localTimer) return;
+  localTimer = setInterval(() => {
+    renderLocal().catch(() => {});
+  }, 2000);
+}
+
+function stopPollingIfIdle(jobList) {
+  const active = jobList.some((j) => j.status === 'queued' || j.status === 'downloading');
+  if (!active && localTimer) {
+    clearInterval(localTimer);
+    localTimer = null;
+  }
+}
+
+$('#btn-local').addEventListener('click', async () => {
+  try {
+    await renderLocal();
+    openDialog($('#local-models'));
+  } catch (err) {
+    toast(err.message);
+  }
+});
+$('#btn-pack-std').addEventListener('click', () => pullPack('standard'));
+$('#btn-pack-light').addEventListener('click', () => pullPack('light'));
+$('#custom-pull-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = $('#custom-pull-name').value.trim();
+  if (!name) return;
+  try {
+    await api('/api/models/pull', { body: { model: name } });
+    $('#custom-pull-name').value = '';
+    startPolling();
+  } catch (err) {
+    toast(err.message);
+  }
+});
+$('#btn-refresh-local').addEventListener('click', () => renderLocal().catch((err) => toast(err.message)));
+$('#btn-close-local').addEventListener('click', () => {
+  $('#local-models').close();
+  clearInterval(localTimer);
+  localTimer = null;
+});
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

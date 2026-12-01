@@ -5,7 +5,7 @@
  * Todo usa fetch nativo: cero dependencias, ideal para PC de pocos recursos y Termux.
  */
 
-const REQUEST_TIMEOUT_MS = 60_000;
+const REQUEST_TIMEOUT_MS = 120_000;
 const MAX_MESSAGES = 100;
 const MAX_CONTENT = 30_000;
 const ROLES = new Set(['system', 'user', 'assistant']);

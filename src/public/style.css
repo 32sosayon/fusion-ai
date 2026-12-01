@@ -179,6 +179,25 @@ dialog h2 { margin-top: 0; font-size: 18px; }
 }
 .toast[hidden] { display: none; }
 
+.local-box { display: flex; flex-direction: column; gap: 10px; }
+.status-bar { font-size: 13px; color: var(--muted); }
+.pack-row, .custom-pull { display: flex; gap: 8px; flex-wrap: wrap; }
+.custom-pull input { flex: 1 1 200px; min-width: 0; }
+.catalog-list { display: grid; gap: 6px; max-height: 45vh; overflow: auto; }
+.catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card);
+}
+.catalog-row .info { flex: 1 1 220px; min-width: 0; }
+.catalog-row small { color: var(--muted); display: block; }
+.progress { height: 6px; width: 100%; background: var(--line); border-radius: 4px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--ok); }
+
 @media (max-width: 600px) {
   header.top h1 { width: 100%; }
 }

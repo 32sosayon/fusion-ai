@@ -16,6 +16,17 @@ const {
 } = require('./providers');
 const { MAX_TARGETS, runTargets, synthesize } = require('./fusion');
 const { DEFAULT_DATA_DIR, loadConfig, saveConfig } = require('./config');
+const {
+  MODEL_CATALOG,
+  PACKS,
+  validateModelName,
+  detectPlatform,
+  listOllamaModels,
+  deleteOllamaModel,
+  checkOllamaBinary,
+  startOrInstallOllama,
+  createPullManager,
+} = require('./models');
 const { version: VERSION } = require('../package.json');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -157,6 +168,11 @@ function createServer(options = {}) {
   const env = options.env ?? process.env;
   const logger = options.logger ?? console;
   const loopbackOnly = LOOPBACK_BINDS.has(host);
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const pullManager = createPullManager({
+    getBaseUrl: () => baseUrlFor(loadConfig(configFile), 'ollama'),
+    fetchImpl,
+  });
 
   if (!loopbackOnly && !token) {
     throw new Error('Para escuchar en la red hace falta un token (usa --lan o --token)');
@@ -216,6 +232,57 @@ function createServer(options = {}) {
     }
     if (route === 'POST /api/chat') {
       return sendJson(res, 200, await chat(await readJson(req)));
+    }
+    if (route === 'GET /api/runtime') {
+      const cfg = loadConfig(configFile);
+      const [ollamaInstalled, ollama] = await Promise.all([
+        checkOllamaBinary(),
+        listOllamaModels({ baseUrl: baseUrlFor(cfg, 'ollama'), fetchImpl }),
+      ]);
+      return sendJson(res, 200, {
+        platform: detectPlatform(),
+        ollamaInstalled: Boolean(ollamaInstalled),
+        ollama,
+      });
+    }
+    if (route === 'POST /api/runtime/setup') {
+      return sendJson(res, 200, await startOrInstallOllama());
+    }
+    if (route === 'GET /api/models') {
+      const cfg = loadConfig(configFile);
+      const ollama = await listOllamaModels({ baseUrl: baseUrlFor(cfg, 'ollama'), fetchImpl });
+      return sendJson(res, 200, {
+        catalog: MODEL_CATALOG,
+        packs: PACKS,
+        ollama,
+        jobs: pullManager.snapshot(),
+      });
+    }
+    if (route === 'GET /api/models/jobs') {
+      return sendJson(res, 200, { jobs: pullManager.snapshot() });
+    }
+    if (route === 'POST /api/models/pull') {
+      const body = await readJson(req);
+      let names = [];
+      if (body && typeof body.pack === 'string' && Object.hasOwn(PACKS, body.pack)) {
+        names = PACKS[body.pack];
+      } else if (body && Array.isArray(body.models)) {
+        names = body.models;
+      } else if (body && typeof body.model === 'string') {
+        names = [body.model];
+      }
+      const valid = names.map(validateModelName).filter(Boolean);
+      if (valid.length === 0) throw new ValidationError('Indica al menos un modelo válido para descargar');
+      const jobs = pullManager.enqueue(valid);
+      return sendJson(res, 202, { jobs });
+    }
+    if (route === 'DELETE /api/models') {
+      const body = await readJson(req);
+      const name = validateModelName(body?.name);
+      if (!name) throw new ValidationError('Nombre de modelo no válido');
+      const cfg = loadConfig(configFile);
+      const result = await deleteOllamaModel({ name, baseUrl: baseUrlFor(cfg, 'ollama'), fetchImpl });
+      return sendJson(res, 200, result);
     }
     return sendJson(res, 404, { error: 'Ruta no encontrada' });
   }
