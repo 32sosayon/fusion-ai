@@ -16,6 +16,7 @@ const {
 } = require('./providers');
 const { MAX_TARGETS, runTargets, synthesize } = require('./fusion');
 const { DEFAULT_DATA_DIR, loadConfig, saveConfig } = require('./config');
+const { createLocalModels } = require('./local-models');
 const { version: VERSION } = require('../package.json');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -156,6 +157,7 @@ function createServer(options = {}) {
   const call = options.callProvider ?? callProvider;
   const env = options.env ?? process.env;
   const logger = options.logger ?? console;
+  const localModels = options.localModels ?? createLocalModels();
   const loopbackOnly = LOOPBACK_BINDS.has(host);
 
   if (!loopbackOnly && !token) {
@@ -202,6 +204,15 @@ function createServer(options = {}) {
   async function handleApi(req, res, pathname) {
     const route = `${req.method} ${pathname}`;
     if (route === 'GET /api/health') return sendJson(res, 200, { ok: true, version: VERSION });
+    if (route === 'GET /api/local-models') return sendJson(res, 200, await localModels.status());
+    if (route === 'POST /api/local-models/pull') {
+      const body = await readJson(req);
+      try {
+        return sendJson(res, 202, { job: localModels.pull(body?.name) });
+      } catch (error) {
+        throw new ValidationError(error.message);
+      }
+    }
     if (route === 'GET /api/providers') {
       return sendJson(res, 200, { providers: providerList(loadConfig(configFile), env) });
     }
@@ -273,6 +284,7 @@ function createServer(options = {}) {
       return sendJson(res, 500, { error: 'Error interno del servidor' });
     });
   });
+  server.ensureLocalModels = () => localModels.ensureDefaults();
   return server;
 }
 
@@ -282,6 +294,7 @@ function start(options = {}) {
     const onError = (err) => reject(err);
     server.once('error', onError);
     server.listen(options.port ?? 8787, options.host ?? '127.0.0.1', () => {
+      server.ensureLocalModels().catch(() => {});
       server.off('error', onError);
       resolve(server);
     });
