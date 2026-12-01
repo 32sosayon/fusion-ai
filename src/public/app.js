@@ -326,10 +326,56 @@ async function init() {
     $('#synth').hidden = mode !== 'fuse';
     renderModels();
     renderSynth();
+    await loadLocalModels();
   } catch (err) {
     if (!/token/i.test(err.message)) toast(`No se pudo conectar: ${err.message}`);
   }
 }
+
+async function loadLocalModels() {
+  const data = await api('/api/local-models');
+  const status = $('#local-status');
+  const list = $('#local-list');
+  list.replaceChildren();
+  status.textContent = data.available
+    ? 'Ollama conectado. Los modelos recomendados se descargan al iniciar.'
+    : 'Ollama no está iniciado en este equipo. Ábrelo para descargar modelos.';
+  const installed = new Set(data.installed.map((model) => model.name));
+  for (const name of data.recommended) {
+    const job = data.jobs.find((item) => item.name === name);
+    const label = installed.has(name) ? 'Instalado' : job?.state === 'downloading'
+      ? `${job.detail}${job.percent == null ? '' : ` ${job.percent}%`}` : job?.detail || 'Pendiente';
+    list.append(el('div', { class: 'row' }, [
+      el('span', { text: name }),
+      el('span', { text: label }),
+      el('button', { type: 'button', text: 'Descargar o actualizar', disabled: !data.available,
+        on: { click: () => downloadLocal(name) } }),
+    ]));
+  }
+  for (const model of data.installed.filter((item) => !data.recommended.includes(item.name))) {
+    list.append(el('div', { class: 'row' }, [
+      el('span', { text: `${model.name} · instalado` }),
+      el('button', { type: 'button', text: 'Actualizar', on: { click: () => downloadLocal(model.name) } }),
+    ]));
+  }
+}
+
+async function downloadLocal(name) {
+  try {
+    await api('/api/local-models/pull', { body: { name } });
+    await loadLocalModels();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+$('#local-pull').addEventListener('click', () => downloadLocal($('#local-name').value.trim()));
+$('#local-panel').addEventListener('toggle', () => {
+  if ($('#local-panel').open) loadLocalModels().catch((error) => toast(error.message));
+});
+setInterval(() => {
+  if ($('#local-panel').open) loadLocalModels().catch(() => {});
+}, 2000);
 
 $('#composer').addEventListener('submit', send);
 $('#input').addEventListener('keydown', (event) => {

@@ -23,6 +23,16 @@
     <div id="models" class="models"></div>
   </details>
 
+  <details class="panel" id="local-panel">
+    <summary>Modelos locales</summary>
+    <p id="local-status" role="status"></p>
+    <div id="local-list"></div>
+    <div class="row">
+      <input id="local-name" type="text" placeholder="Otro modelo, por ejemplo qwen3:4b" aria-label="Nombre de otro modelo">
+      <button id="local-pull" type="button">Descargar modelo</button>
+    </div>
+  </details>
+
   <main id="chat" class="chat" aria-live="polite"></main>
 
   <form id="composer" class="composer">
