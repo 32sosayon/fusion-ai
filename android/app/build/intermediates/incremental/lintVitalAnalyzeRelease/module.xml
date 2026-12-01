@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="C:\Users\Admin\fusion-ai\android\app"
+    name=":app"
+    type="APP"
+    maven="FusionAI:app:unspecified"
+    agpVersion="8.13.0"
+    buildFolder="build"
+    bootClassPath="C:\Users\Admin\AndroidSdk\platforms\android-35\android.jar;C:\Users\Admin\AndroidSdk\build-tools\35.0.0\core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-35"
+    neverShrinking="true">
+  <lintOptions
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>

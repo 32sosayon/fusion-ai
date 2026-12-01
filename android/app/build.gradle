@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.sosayon.fusionai'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.sosayon.fusionai'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('FUSION_KS')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('FUSION_KS_PASS')
+                keyAlias System.getenv('FUSION_KS_ALIAS') ?: 'fusion'
+                keyPassword System.getenv('FUSION_KS_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('FUSION_KS')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+tasks.register('copyWeb', Copy) {
+    from '../../src/public'
+    into 'src/main/assets/web'
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copyWeb'
+}
+

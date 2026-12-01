@@ -46,6 +46,7 @@ function openDialog(dialog) {
 }
 
 async function api(path, { method, body } = {}) {
+  if (window.fusionApi) return window.fusionApi(path, { method, body });
   const headers = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (state.token) headers.authorization = `Bearer ${state.token}`;
