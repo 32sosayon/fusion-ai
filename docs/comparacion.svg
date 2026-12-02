@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 258" role="img" aria-labelledby="t d">
+<title id="t">Fusion AI: compara, fusiona y guarda</title><desc id="d">Una pregunta se reparte a varios modelos. Se puede guardar una comparación en texto desde el navegador.</desc>
+<rect width="900" height="258" rx="22" fill="#111e37"/><rect x="38" y="44" width="824" height="2" fill="#32436b"/>
+<g font-family="sans-serif"><text x="38" y="103" font-size="47" font-weight="700" fill="#f5f7ff">Fusion AI</text><text x="41" y="138" font-size="21" fill="#b6c7ed">Una pregunta, varias respuestas.</text>
+<g fill="#253a59" stroke="#466795" stroke-width="2"><rect x="43" y="175" width="213" height="47" rx="8"/><rect x="342" y="175" width="213" height="47" rx="8"/><rect x="644" y="175" width="213" height="47" rx="8"/></g>
+<g fill="#d5f4ff" font-size="16" text-anchor="middle"><text x="150" y="205">PREGUNTA</text><text x="449" y="205">COMPARAR / FUSIONAR</text><text x="750" y="205">GUARDAR .TXT</text></g>
+<path d="M272 198h49m-11-8 11 8-11 8m262-8h50m-11-8 11 8-11 8" fill="none" stroke="#bd9cff" stroke-width="3"/>
+<circle cx="749" cy="104" r="36" fill="#b896ff"/><circle cx="799" cy="104" r="36" fill="#53e0c1" style="mix-blend-mode:screen"/></g>
+</svg>
