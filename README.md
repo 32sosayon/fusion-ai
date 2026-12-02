@@ -1,5 +1,7 @@
 # Fusion AI
 
+![Diagrama original: pregunta, comparación de modelos y descarga local](docs/comparacion.svg)
+
 Un solo chat para **ChatGPT**, **Claude** y **modelos gratuitos**. Envía tu pregunta a varios
 modelos a la vez para **compararlos**, o deja que uno de ellos **fusione** sus respuestas en una sola.
 
@@ -17,6 +19,8 @@ modelos a la vez para **compararlos**, o deja que uno de ellos **fusione** sus r
 | **Fusionar** | Hace lo mismo y, además, el modelo que elijas escribe **una respuesta final** combinando lo correcto de todas. |
 
 Puedes marcar hasta **5 modelos** a la vez. Si uno falla, los demás siguen funcionando.
+
+**Guardar comparación (.txt)**, en cada respuesta, descarga la pregunta, las respuestas de cada modelo y la síntesis si existe. Se arma en el navegador, no hace otra llamada ni guarda la conversación en un servidor. Revisa el texto antes de compartirlo: contiene lo que escribiste y lo que respondieron los modelos.
 
 ## Descargas listas (sin instalar Node)
 

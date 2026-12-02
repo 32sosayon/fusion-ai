@@ -1,5 +1,7 @@
 'use strict';
 
+import { createTurnExport } from './turn-export.js';
+
 const MODE_KEY = 'fusion-ai:mode';
 const SELECTION_KEY = 'fusion-ai:selection';
 const TOKEN_KEY = 'fusion-ai:token';
@@ -191,7 +193,7 @@ function card(result, fused = false) {
   ]);
 }
 
-function renderTurn(turn, data) {
+function renderTurn(turn, data, prompt) {
   turn.replaceChildren();
   if (data.mode === 'fuse' && data.fused) {
     turn.append(card(data.fused, true));
@@ -204,6 +206,19 @@ function renderTurn(turn, data) {
   } else {
     turn.append(el('div', { class: 'grid' }, data.results.map((r) => card(r))));
   }
+  const exportLabel = 'Guardar comparación (.txt)';
+  turn.append(el('button', { type: 'button', class: 'ghost', text: exportLabel, on: {
+    click: () => {
+      const report = createTurnExport(prompt, data, providerName);
+      const file = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(file);
+      const link = el('a', { href: url, download: 'fusion-ai-comparacion.txt' });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    },
+  }}));
   scrollChat();
 }
 
@@ -232,7 +247,7 @@ async function send(event) {
     const data = await api('/api/chat', {
       body: { messages: state.history.slice(-MAX_HISTORY), targets, mode, synthesizer },
     });
-    renderTurn(turn, data);
+    renderTurn(turn, data, text);
     const answer = mode === 'fuse' ? data.fused : data.results.find((r) => r.ok);
     if (answer && answer.ok) state.history.push({ role: 'assistant', content: answer.text });
   } catch (err) {
@@ -248,6 +263,7 @@ function setBusy(value) {
   state.busy = value;
   const btn = $('#btn-send');
   btn.disabled = value;
+  $('#btn-clear').disabled = value;
   btn.textContent = value ? 'Pensando…' : 'Enviar';
 }
 

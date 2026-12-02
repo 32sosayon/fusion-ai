@@ -1,8 +1,8 @@
 'use strict';
 
 // Caché de la interfaz (shell). Las llamadas a /api/ nunca se cachean.
-const CACHE = 'fusion-ai-v1';
-const SHELL = ['/', '/index.html', '/app.js', '/style.css', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'fusion-ai-v2';
+const SHELL = ['/', '/index.html', '/app.js', '/turn-export.js', '/style.css', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
