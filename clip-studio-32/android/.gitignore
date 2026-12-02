@@ -1,0 +1,5 @@
+/build/
+/build-tools/
+/.local-sign/
+/dist/
+*.idsig
