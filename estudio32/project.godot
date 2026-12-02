@@ -1,0 +1,14 @@
+config_version=5
+[application]
+config/name="Estudio 32 · Creador"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=1120
+window/size/viewport_height=730
+window/stretch/mode="canvas_items"
+window/handheld/orientation=0
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.056, 0.044, 0.092, 1)
+
+textures/vram_compression/import_etc2_astc=true

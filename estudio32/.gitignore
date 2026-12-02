@@ -1,0 +1,10 @@
+.godot/
+.test-cache/
+.test-data/
+salidas/
+build/
+__pycache__/
+workflow_api.json
+.env
+*.keystore
+*.jks

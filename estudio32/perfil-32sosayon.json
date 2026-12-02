@@ -1,0 +1,9 @@
+{
+  "canal": "@32sosayon",
+  "referencias_publicas": [
+    {"titulo": "Vice City imaginada de noche", "giro": "Ciudad nocturna como personaje; rotular la ficción y no prometer gameplay oficial."},
+    {"titulo": "Corro por una ciudad de neón", "giro": "Movimiento desde el primer plano, colores que llevan la mirada y un personaje fácil de reconocer."},
+    {"titulo": "Un portal se abre en la avenida", "url": "https://youtu.be/G8tW3mQuqds", "giro": "Impacto temprano en calle y cambio a la sala de pantallas como revelación."}
+  ],
+  "reglas_editoriales": ["Crear escenas y sonido originales, no calcar fotogramas", "Primero mostrar la acción, después explicar", "Separar música oficial, concepto ficticio y gameplay real", "Elegir una métrica comparable; no prometer viralidad ni inventar datos"]
+}
