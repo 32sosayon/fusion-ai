@@ -57,7 +57,13 @@ Catálogo inicial: Qwen 2.5 (1.5B/3B/0.5B), Llama 3.2 (1B/3B), DeepSeek R1 (1.5B
 node bin/fusion-ai.js
 ```
 
-4. Abre <http://127.0.0.1:8787> en el navegador.
+4. Abre la URL que aparece en la terminal (por defecto <http://127.0.0.1:8787>).
+
+Si el puerto está ocupado en Linux, no hace falta cerrar otro servicio: ejecuta
+`node bin/fusion-ai.js --port 0` y abre la URL del puerto que el sistema asigne.
+Para escuchar solo en el loopback IPv6:
+`node bin/fusion-ai.js --host ::1 --port 0`. La consola imprime una URL como
+`http://[::1]:12345`.
 
 ## Instalación en Android (Termux)
 
@@ -112,7 +118,7 @@ Las claves se introducen en **Ajustes**, o pueden venir de variables de entorno
 ## Opciones de línea de comandos
 
 ```
---port <n>         Puerto (por defecto 8787)
+--port <n>         Puerto (por defecto 8787; 0 elige uno libre)
 --host <ip>        Dirección de escucha (por defecto 127.0.0.1, solo este equipo)
 --lan              Escucha en la red local y exige token
 --token <texto>    Token de acceso (o variable FUSION_TOKEN)

@@ -11,7 +11,7 @@ const USAGE = `Fusion AI ${version}
 
 Uso: node bin/fusion-ai.js [opciones]
 
-  --port <n>        Puerto (por defecto 8787)
+  --port <n>        Puerto (por defecto 8787; 0 elige uno libre)
   --host <ip>       Dirección donde escuchar (por defecto 127.0.0.1, solo este equipo)
   --lan             Escucha en toda la red local (0.0.0.0) y exige token
   --token <texto>   Token de acceso (o variable FUSION_TOKEN). Obligatorio con --lan
@@ -95,9 +95,12 @@ async function main() {
   }
   const server = await start(opts);
   console.log(`Fusion AI ${version} en marcha`);
-  console.log(`  Este equipo: http://127.0.0.1:${opts.port}`);
-  if (!loopback) {
-    for (const ip of lanAddresses()) console.log(`  En tu red:   http://${ip}:${opts.port}`);
+  const { address, port } = server.address();
+  const localAddress = address === '0.0.0.0' ? '127.0.0.1' : address === '::' ? '::1' : address;
+  const urlHost = localAddress.includes(':') ? `[${localAddress}]` : localAddress;
+  console.log(`  Este equipo: http://${urlHost}:${port}`);
+  if (address === '0.0.0.0') {
+    for (const ip of lanAddresses()) console.log(`  En tu red:   http://${ip}:${port}`);
   }
   console.log(`  Configuración: ${opts.dataDir}`);
   console.log('Pulsa Ctrl+C para detener.');
