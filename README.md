@@ -165,3 +165,9 @@ Los issues y pull requests son bienvenidos. Antes de enviar cambios, ejecuta `np
 ## Licencia
 
 MIT. Ver [LICENSE](LICENSE).
+
+![Fusion AI](promo.svg)
+
+## Calidad
+
+El proyecto ejecuta pruebas automáticamente en cada push y pull request.
