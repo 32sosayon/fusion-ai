@@ -106,6 +106,9 @@ function parseTarget(t) {
   const typed = typeof t.model === 'string' ? t.model.trim() : '';
   const model = typed || PROVIDERS[t.provider].defaultModel;
   if (!model) throw new ValidationError('Falta el modelo');
+  if (t.provider === 'central' && model !== PROVIDERS.central.defaultModel) {
+    throw new ValidationError('Central solo admite el modelo 32-sosayon.');
+  }
   if (model.length > 200) throw new ValidationError('Nombre de modelo demasiado largo');
   return { provider: t.provider, model };
 }
@@ -182,7 +185,7 @@ function createServer(options = {}) {
     return {
       call,
       resolveKey: (id) => keyFor(cfg, id, env),
-      resolveBaseUrl: (id) => baseUrlFor(cfg, id),
+      resolveBaseUrl: (id) => baseUrlFor(cfg, id, env),
     };
   }
 
@@ -207,10 +210,14 @@ function createServer(options = {}) {
     const messages = normalizeMessages(body.messages);
     const targets = parseTargets(body.targets);
     const mode = body.mode === 'fuse' ? 'fuse' : 'compare';
+    const centralSelected = targets.some((target) => target.provider === 'central');
+    const synthesizer = mode === 'fuse' ? parseTarget(body.synthesizer) : null;
+    if ((centralSelected && (targets.length !== 1 || mode !== 'compare')) || synthesizer?.provider === 'central') {
+      throw new ValidationError('Selecciona únicamente 32 Sosayon Central en modo Comparar. No se llamó a ningún proveedor.');
+    }
     const d = deps(loadConfig(configFile));
     const results = await runTargets({ targets, messages, ...d });
     if (mode === 'compare') return { mode, results, fused: null };
-    const synthesizer = parseTarget(body.synthesizer);
     const fused = await synthesize({ messages, results, synthesizer, ...d });
     return { mode, results, fused };
   }

@@ -103,6 +103,29 @@ edita su nombre en la lista de modelos de la app.
 Las claves se introducen en **Ajustes**, o pueden venir de variables de entorno
 (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`).
 
+## 32 Sosayon Central (opcional)
+
+En la versión Node (incluido Termux), puedes elegir **32 Sosayon Central
+(propio)** en modo **Comparar**, sin marcar otros modelos. La tarjeta
+queda desmarcada al abrir la app. Configura en el proceso del servidor
+`FUSION_CENTRAL_URL` con tu dirección, sin rutas distintas de `/v1`,
+y `FUSION_CENTRAL_KEY` con tu clave privada si corresponde:
+
+- Local: un servicio propio en `http://127.0.0.1:11632/v1` (puerto de ejemplo)
+  que anuncia el alias exacto `32-sosayon`. Verifica el alias antes de enviar.
+  El endpoint local sin alias no se acepta.
+- Remoto: solo HTTPS hacia **tu propio gateway Central**, no un Ollama genérico
+  ni una URL con token en parámetros. Requiere una clave privada de gateway
+  y una respuesta que confirme tanto `32-sosayon` como `exact_model: true`.
+  No copies credenciales en comandos compartidos, en el navegador ni en Git.
+
+Central recibe **solo el mensaje actual**, no el historial de otros servicios;
+su respuesta no se agrega al historial de los otros proveedores. Esta opción
+no sintetiza ni activa modelos externos, no sigue redirecciones y no repite
+un envío incierto. No inicia, instala ni publica un servidor. La página de
+ajustes no recibe la dirección o clave de Central. El APK nativo anterior no
+se recompiló y no recibe esta integración.
+
 ## Configuración y datos
 
 - Configuración: `~/.fusion-ai/config.json` (en Windows, `C:\Users\TU_USUARIO\.fusion-ai\`). En Unix se crea con permisos `600`.

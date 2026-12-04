@@ -5,6 +5,8 @@
  * Todo usa fetch nativo: cero dependencias, ideal para PC de pocos recursos y Termux.
  */
 
+const { CENTRAL_MODEL, CentralProviderError, centralSettings, centralChat } = require('./central');
+
 const REQUEST_TIMEOUT_MS = 120_000;
 const MAX_MESSAGES = 100;
 const MAX_CONTENT = 30_000;
@@ -72,6 +74,16 @@ const PROVIDERS = Object.freeze({
     local: true,
     overridable: true,
   },
+  central: {
+    name: '32 Sosayon Central (propio)',
+    type: 'central',
+    baseUrl: null,
+    defaultModel: CENTRAL_MODEL,
+    keyEnv: null,
+    needsKey: false,
+    free: false,
+    local: false,
+  },
   custom: {
     name: 'Endpoint propio (compatible OpenAI)',
     type: 'openai',
@@ -132,13 +144,15 @@ function normalizeMessages(messages) {
 
 /** Clave: primero la guardada en la app, luego la variable de entorno del proveedor. */
 function keyFor(cfg, id, env = process.env) {
+  if (id === 'central') return centralSettings(env).key;
   const spec = Object.hasOwn(PROVIDERS, id) ? PROVIDERS[id] : null;
   if (!spec) return '';
   const saved = cfg && cfg.keys ? cfg.keys[id] : '';
   return saved || (spec.keyEnv ? env[spec.keyEnv] || '' : '');
 }
 
-function baseUrlFor(cfg, id) {
+function baseUrlFor(cfg, id, env = process.env) {
+  if (id === 'central') return centralSettings(env).baseUrl;
   const spec = Object.hasOwn(PROVIDERS, id) ? PROVIDERS[id] : null;
   if (!spec) return null;
   return (cfg && cfg.baseUrls ? cfg.baseUrls[id] : '') || spec.baseUrl;
@@ -146,6 +160,11 @@ function baseUrlFor(cfg, id) {
 
 function providerList(cfg, env = process.env) {
   return Object.entries(PROVIDERS).map(([id, spec]) => {
+    if (id === 'central') {
+      const opt = centralSettings(env);
+      return { id, name: spec.name, free: false, local: opt.local, needsKey: false, overridable: false,
+        hasKey: false, baseUrl: '', defaultModel: CENTRAL_MODEL, ready: opt.ready, manualOnly: true, fixedModel: true };
+    }
     const hasKey = !!keyFor(cfg, id, env);
     const baseUrl = baseUrlFor(cfg, id) || '';
     return {
@@ -259,6 +278,16 @@ async function callProvider({
 }) {
   const spec = Object.hasOwn(PROVIDERS, id) ? PROVIDERS[id] : null;
   if (!spec) throw new ValidationError(`Proveedor desconocido: ${id}`);
+  if (id === 'central') {
+    try {
+      return await centralChat({ model, messages: normalizeMessages(messages), apiKey, baseUrl, fetchImpl,
+        signal: AbortSignal.timeout(timeoutMs) });
+    } catch (err) {
+      if (err instanceof ValidationError) throw err;
+      throw new ProviderError(err instanceof CentralProviderError ? err.message :
+        '32 Sosayon Central: no se pudo comprobar la consulta. No se reintentó.');
+    }
+  }
   if (spec.needsKey && !apiKey) throw new ProviderError(`Falta la clave de ${spec.name}`);
   const rawUrl = baseUrl || spec.baseUrl;
   if (!rawUrl) throw new ProviderError(`Falta la URL de ${spec.name}`);

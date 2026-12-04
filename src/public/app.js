@@ -88,7 +88,7 @@ function writeSelection() {
   const sel = {};
   for (const row of document.querySelectorAll('.model-row')) {
     sel[row.dataset.id] = {
-      on: row.querySelector('input[type=checkbox]').checked,
+      on: row.dataset.id !== 'central' && row.querySelector('input[type=checkbox]').checked,
       model: row.querySelector('input[type=text]').value.trim(),
     };
   }
@@ -102,18 +102,26 @@ function renderModels() {
   let onCount = 0;
   for (const p of state.providers) {
     const prev = saved[p.id];
-    const on = prev ? Boolean(prev.on) && p.ready : p.ready && onCount < DEFAULT_ON_COUNT;
+    const on = !p.manualOnly && (prev ? Boolean(prev.on) && p.ready : p.ready && onCount < DEFAULT_ON_COUNT);
     if (on) onCount += 1;
-    const tags = [p.free ? 'gratis' : 'de pago', p.local ? 'local' : 'nube'].join(' · ');
-    const badgeText = p.ready ? 'lista' : p.needsKey ? 'sin clave' : 'sin URL';
+    const tags = p.manualOnly ? 'propio · activación manual' : [p.free ? 'gratis' : 'de pago', p.local ? 'local' : 'nube'].join(' · ');
+    const badgeText = p.ready ? 'lista' : p.manualOnly ? 'sin configurar' : p.needsKey ? 'sin clave' : 'sin URL';
     const row = el('label', { class: `model-row${p.ready ? ' ready' : ''}`, 'data-id': p.id }, [
-      el('input', { type: 'checkbox', checked: on, on: { change: writeSelection } }),
+      el('input', { type: 'checkbox', checked: on, disabled: !!p.manualOnly && !p.ready, on: { change(event) {
+        if (event.target.checked) {
+          for (const item of list.querySelectorAll('.model-row')) {
+            if ((item.dataset.id === 'central') !== (p.id === 'central')) item.querySelector('input[type=checkbox]').checked = false;
+          }
+        }
+        writeSelection();
+      } } }),
       el('span', { class: 'name', text: p.name }),
       el('small', { text: tags }),
       el('span', { class: p.ready ? 'badge ok' : 'badge', text: badgeText }),
       el('input', {
         type: 'text',
-        value: prev?.model || p.defaultModel,
+        value: p.fixedModel ? p.defaultModel : prev?.model || p.defaultModel,
+        readOnly: !!p.fixedModel,
         placeholder: p.defaultModel || 'nombre del modelo',
         maxlength: '200',
         'aria-label': `Modelo de ${p.name}`,
@@ -128,7 +136,7 @@ function renderSynth() {
   const sel = $('#synth');
   const prev = sel.value;
   sel.replaceChildren();
-  for (const p of state.providers.filter((x) => x.ready)) {
+  for (const p of state.providers.filter((x) => x.ready && !x.manualOnly)) {
     sel.append(el('option', { value: p.id, text: `Fusiona con: ${p.name}` }));
   }
   if (prev) sel.value = prev;
@@ -219,24 +227,29 @@ async function send(event) {
   if (targets.length > MAX_TARGETS) return toast(`Máximo ${MAX_TARGETS} modelos a la vez.`);
 
   const mode = currentMode();
+  const centralOnly = targets.some((target) => target.provider === 'central');
+  if (centralOnly && (targets.length !== 1 || mode !== 'compare')) {
+    return toast('Para Central, usa solo 32 Sosayon Central en modo Comparar.');
+  }
   const synthId = $('#synth').value;
   if (mode === 'fuse' && !synthId) return toast('Configura una clave para poder fusionar.');
   const synthesizer = mode === 'fuse' ? { provider: synthId, model: modelFor(synthId) } : undefined;
 
-  state.history.push({ role: 'user', content: text });
+  const turnUser = { role: 'user', content: text };
+  if (!centralOnly) state.history.push(turnUser);
   input.value = '';
   addUserBubble(text);
   const turn = addPendingTurn();
   setBusy(true);
   try {
     const data = await api('/api/chat', {
-      body: { messages: state.history.slice(-MAX_HISTORY), targets, mode, synthesizer },
+      body: { messages: centralOnly ? [turnUser] : state.history.slice(-MAX_HISTORY), targets, mode, synthesizer },
     });
     renderTurn(turn, data);
     const answer = mode === 'fuse' ? data.fused : data.results.find((r) => r.ok);
-    if (answer && answer.ok) state.history.push({ role: 'assistant', content: answer.text });
+    if (!centralOnly && answer && answer.ok) state.history.push({ role: 'assistant', content: answer.text });
   } catch (err) {
-    state.history.pop();
+    if (!centralOnly) state.history.pop();
     input.value = text;
     turn.replaceChildren(el('p', { class: 'error', text: err.message }));
   } finally {
